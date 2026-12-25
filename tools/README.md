@@ -78,3 +78,7 @@ unpack recipe or missing IRA does not turn a partial result into a verified
 one: see the statuses in the report. An original or reference hash mismatch
 is an error. ASCII matches are candidates, not credits, and neither a reference
 hash nor an IRA listing proves correct runtime behavior.
+
+## Megademo Intro decoder
+
+Run `python3 tools/decode-intro.py` to validate the two Tetragon layers and all recovered assets. Use `--extract` to write missing assets; existing mismatches are rejected. The original is never modified. The generated JSON report records exact hashes.

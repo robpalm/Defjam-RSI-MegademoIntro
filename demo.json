@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "original": {
+    "path": "original/Defjam_RSI-MegademoIntro",
+    "sha256": "d1dff311c075c584859fb836af694639420e2e12f04ede0681c3070d455eb68c"
+  },
+  "title": "Defjam & RSI Megademo v1.0 Intro",
+  "year": 1988,
+  "group": "Defjam / Red Sector Inc.",
+  "description": "Standalone 1988 Megademo intro by Fenzie, featuring a 3D starfield, multiplexed sprites and three fading logos.",
+  "topics": [
+    "amiga",
+    "demoscene",
+    "amiga-assembly",
+    "68000",
+    "reverse-engineering",
+    "amiga-ocs"
+  ],
+  "refined": {
+    "entry": "src/main.s",
+    "name": "Defjam-RSI-MegademoIntro-2026"
+  }
+}

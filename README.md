@@ -1,138 +1,76 @@
-# Amiga Demo Template
+# Defjam & RSI — Megademo v1.0 Intro
 
-A reusable restoration workspace for Amiga demos by Mr Magoo / Fenzie
-(The Young Ones, later DefJam). Based on the working development setups of
-The Mighty Copperlist and Vortex 42 Party Demo 2.
+**Defjam / Red Sector Inc. · Fenzie · 1988**
 
-This private template contains no historical demo binaries, graphics, music,
-Kickstart images or emulator binaries. Replace this README with the production
-README using the outline in [RESTORATION.md](RESTORATION.md).
+A restoration of the separately circulated Amiga intro with a perspective starfield, a ring of blue balls and three fading pictures.
 
-## Start a project
+![Refined version running in Copperline](assets/preview/refined-a500.png)
 
-1. On GitHub, use **Use this template → Create a new repository**. Choose a
-   production-specific name, e.g. `TYO-Arvika-Demo1`. Keep it private until
-   ready for publication.
-2. Clone the new repository and open its root in VS Code.
-3. Place exactly one unchanged original in `original/`.
-4. Run **Amiga: Initialize Demo** from **Tasks: Run Task**. The task creates
-   `demo.json` with the original's project-relative path and SHA-256.
-5. Run **Amiga: Analyze Original** and open `analysis/generated/report.json`.
-   Follow [RESTORATION.md](RESTORATION.md) before editing `src/main.s`.
+## History
 
-Neither task asks you to rename the original or edit VS Code settings. The
-existing build and legacy emulator presets still use their `amiga.*` settings.
+[Demozoo](https://demozoo.org/productions/153156/) catalogues this production as **Megademo v1.0 Intro**. It is listed separately from the six-part Megademo in the [Accumulators Demo Collection 09](https://demozoo.org/productions/260646/), dated 3 November 1988. It appears at number nine in the demo chart of [Cracker Journal #10](https://demozoo.org/productions/6565/) (15 November 1988). These are circulation and chart references, not an exact first release date or a party placing.
 
-## Debug the original
+This is distinct from the six-part Megademo No. 1, version 0.8, and from the smaller Defjam crack intro reused for Trivial Pursuit and other game releases.
 
-Choose **Copperline: Debug Original** in VS Code. Its preparation task checks
-the original from `demo.json` and stages a copy at `build/run/original/demo`.
-Copperline can write to the directory it launches from, so it only sees the
-staging directory, never `original/`. If preparation fails, do not choose
-**Debug Anyway**. The existing Kickstart 1.2/ADF configuration remains separate.
+## Original and Refined
 
-This new configuration starts a HUNK executable with the A500/Kickstart 1.3
-profile and pauses at its entry. An unpacked `payload.raw` is a memory image,
-not a runnable DOS program. For Test The Sprite, set an instruction breakpoint
-at `$4D000` after entry and continue to investigate the unpacker handoff.
+- **Original:** unchanged archived `original/Defjam_RSI-MegademoIntro`, a 53,436-byte packed Amiga HUNK executable.
+- **Refined:** readable, relocatable Motorola 68000 source, producing `build/Defjam-RSI-MegademoIntro-2026` and a bootable ADF.
 
-## Layout
+The original effect geometry, fades, artwork and soundtrack are retained. The refined program does not need its runtime packers or fixed historical RAM locations.
 
-```text
-.vscode/        Shared tasks, launch configurations and project settings
-original/       Unmodified historical executable
-analysis/       Disassembly, archival reconstruction and research notes
-assets/         Binary assets consumed by the assembler
-  preview/      PNG, WAV and optional video previews
-src/            Maintained restored assembly
-  main.s        Entry point (initially a smoke test)
-tools/          Verification and production-specific restoration scripts
-build/          Generated locally; ignored by Git
-RESTORATION.md   Restoration workflow and production README outline
-```
+## Demo structure
 
-Empty directories are retained with `.gitkeep`; remove those placeholders when
-adding real files if desired. Keep required `.bin` assets tracked in Git.
+A 70-star perspective starfield fades into view. Thirty-two blue balls rotate in an orbit using all eight hardware sprites, vertically sorted and multiplexed four times per channel. Three 320×256 three-plane ILBM pictures fade in and out behind the independently animated sprites and stars. Left-click returns to AmigaDOS. There is no scrolltext.
 
-## Development environment
+## Technical challenges and refinements
 
-Install vasm (`vasmm68k_mot`) and vlink on PATH. For macOS, if your tools are
-installed in `~/Developer/amiga/tools/bin`, add this to `~/.zprofile` and restart
-VS Code:
+- Two backwards Tetragon packing stages recover the original 258,304-byte payload loaded at $40000.
+- Relocatable symbols replace absolute RAM pointers; the AmigaDOS CHIP sections provide DMA-visible Copper, bitplane, sprite and sample memory.
+- graphics.library is opened dynamically, and the previous display, Copper and DMA state is restored on exit. The Blitter is explicitly acquired and released.
+- audio.device reserves the audio channels and the original replay code is retained with relocatable references.
+- The sprite stop-coordinate carry is now retained in SPRxCTL bit 1. A ball beginning at raster $f0 ends at $100; without the ninth bit the sprite DMA can read beyond the 16-line image and cause intermittent garbage below the ring. The original sprite positions, palette and motion are unchanged.
 
-```sh
-export PATH="$HOME/Developer/amiga/tools/bin:$PATH"
-```
+See [analysis/baseline.md](analysis/baseline.md) for hashes, display and replay layout, and verification.
 
-Use VS Code user settings (not repository settings) for machine-specific paths.
-Adjust this example to your own installation. All paths except `amiga.baseDir`
-are relative to that directory.
+## Graphics and assets
 
-```jsonc
-{
-    "amiga.baseDir": "/Users/yourname/Developer/amiga",
-    "amiga.copperlineBin": "emulators/Copperline.app/Contents/MacOS/copperline",
-    "amiga.copperlineCtl": "emulators/Copperline.app/Contents/MacOS/copperline-ctl",
-    "amiga.fsUaeBin": "emulators/FS-UAE.app/Contents/MacOS/fs-uae",
-    "amiga.bootstrapRom": "firmwares/amiga-boot-a1000.rom",
-    "amiga.kickstart1.2": "firmwares/kick33180.A500",
-    "amiga.kickstart1.3": "firmwares/kick34005.A500",
-    "amiga.kickstartDisk1.2": "firmwares/kickdisks/kickstart-1.2.adf"
-}
-```
+[Picture 1](assets/preview/picture-1.png) · [Picture 2](assets/preview/picture-2.png) · [Picture 3](assets/preview/picture-3.png) · [Starfield and sprites](assets/preview/refined-starfield.png)
 
-Install the recommended Amiga Assembly extension (`prb28.amiga-assembly`) for
-the debug configuration. Use legally obtained firmware images stored outside
-this repository.
+The three original ILBM files and their decoded bitplanes are preserved under `assets/display/`, together with the original orbit lookup tables. Individual graphics credits are not independently confirmed.
+
+## Music
+
+Demozoo identifies the music as **Quadralien** by **David Whittaker**. The original replay and its score, envelopes and samples were recovered from the provided executable; they are not a replacement arrangement. The replay's 39,424-byte bank was verified byte-for-byte against the unpacked original.
 
 ## Build and run
 
-Press **Cmd+Shift+B** to build. Alternatively, from the repository root:
+The common VS Code configuration applies. Configure `amiga.baseDir` and the installed tools/emulators as for the other restorations.
 
-```sh
-mkdir -p build
-vasmm68k_mot -m68000 -Fhunk -linedebug -no-opt -o build/GROUP-Demo-2026.o src/main.s
-vlink -bamigahunk -Bstatic -kick1 -o build/GROUP-Demo-2026 build/GROUP-Demo-2026.o
-```
+- **Cmd+Shift+B** builds Refined with vasm and vlink.
+- **Amiga: ADF Refined** builds a bootable disk.
+- **Amiga: ADF Original** wraps the unchanged archive in a bootable disk.
+- Choose **Copperline / Refined / A500 / KS1.3** to run directly, or its ADF variant to boot from disk.
+- For A1000, load the Kickstart disk and then the demo ADF.
 
-Replace the sample name with the configured refined filename. The smoke test
-returns immediately to AmigaDOS and deliberately displays nothing.
+Refined does not require the private template repository or a runtime unpacker.
 
-### Tasks
+## Compatibility and verification
 
-| Task | Purpose |
-|---|---|
-| Amiga: Prepare | Create build directory |
-| Amiga: Assemble | Assemble main.s |
-| Amiga: Build | Assemble and link refined executable (default) |
-| Amiga: Clean | Remove refined executable and object file; does not remove ADFs |
-| Amiga: ADF Original | Create bootable ADF from original using copperline-ctl |
-| Amiga: ADF Refined | Build and create bootable ADF |
+| Configuration | Result |
+| --- | --- |
+| A500, Kickstart 1.3, PAL | Display, music and left-click DOS return verified; sprite correction checked over 256 consecutive frames |
+| A1000, Kickstart 1.2, PAL, 512 KB Chip | ADF display and left-click DOS return verified |
+| Later Kickstarts or physical hardware | Not yet tested |
 
-### Launch configurations
+Before the sprite correction, two time-aligned original and refined frames matched pixel-for-pixel; musical timing and arrangement closely matched the original recording after aligning the startup offset. The corrected A500 build has no stray blue pixels below the intended sprite ring in 256 consecutive captured frames, covering a complete orbit-table cycle. All 28 tests pass.
 
-| Emulator | Version | Machine | Method |
-|---|---|---|---|
-| FS-UAE | Original | A1000 KS1.2 | Executable as virtual floppy |
-| FS-UAE | Refined | A1000 KS1.2 | Executable as virtual floppy |
-| FS-UAE | Refined | A500 KS1.3 | Executable as virtual floppy |
-| Copperline | Original | A1000 KS1.2 | Bootable ADF |
-| Copperline | Refined | A1000 KS1.2 | Bootable ADF |
-| Copperline | Refined | A500 KS1.3 | Direct --run |
-| Copperline | Refined | A500 KS1.3 | Bootable ADF |
-| Copperline | Refined | A500 KS1.3 | Amiga Assembly debugger |
+## Credits
 
-For A1000 Copperline launches, boot Kickstart from its disk and switch to the
-demo ADF when needed. The original configurations need an actual original file.
-Use ADF boot as a compatibility baseline; direct launch may leave different
-hardware state. See [Copperline issue #1155](https://github.com/CopperlineHQ/Copperline/issues/1155).
+- **Intro code:** Fenzie (Robert Palmqvist), Defjam / Red Sector Inc.
+- **Music:** David Whittaker, as credited by Demozoo.
+- Thanks to the original demoscene contributors and those who preserved the binary.
 
-The tasks, launch and extension configurations are copied unchanged from both
-existing restoration projects. Test compatibility per production; old demos
-may depend on particular machines, Kickstart versions or memory layouts.
+## Preservation
 
-## Publication
-
-Keep generated build outputs, ROMs and machine-local configuration out of Git.
-Review rights to third-party music, graphics and code before making a repository
-public. No blanket licence is included: choose appropriate terms per production.
+The original 53,436-byte executable remains unchanged, SHA-256 `d1dff311c075c584859fb836af694639420e2e12f04ede0681c3070d455eb68c`. Original graphics, music and other historical material remain credited to their respective creators.

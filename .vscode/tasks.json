@@ -153,6 +153,18 @@
       },
       "dependsOn": "Amiga: Build",
       "problemMatcher": []
+    },
+    {
+      "label": "Amiga: Decode Intro",
+      "type": "process",
+      "command": "python3",
+      "args": [
+        "tools/decode-intro.py"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
     }
   ]
 }
